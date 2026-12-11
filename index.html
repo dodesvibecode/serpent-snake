@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SERPENT — Tactile Arcade Snake</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Telemetry Bar (Ultra-Clean Single Row) -->
+    <header class="hud-bar">
+      <div class="hud-brand">
+        <span class="brand-mark">SERPENT</span>
+        <button id="hud-mode-badge" type="button" class="mode-badge" title="Switch Mode / Menu">Arcade</button>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric">
+          <span class="metric-label">Score</span>
+          <span id="hud-score" class="metric-value">0</span>
+        </div>
+
+        <div id="hud-combo-wrap" class="combo-box" title="Chain fruits fast to climb multiplier">
+          <span id="hud-combo-val" class="combo-val">×1</span>
+          <div class="combo-track"><div id="hud-combo-bar" class="combo-fill"></div></div>
+        </div>
+
+        <div id="hud-fever-wrap" class="fever-box" title="Apex Fever — Chain fruits &amp; grazes to ignite ×3 Frenzy">
+          <span id="hud-fever-val" class="fever-val">FEVER</span>
+          <div class="fever-track"><div id="hud-fever-bar" class="fever-fill"></div></div>
+        </div>
+
+        <div class="metric metric-best">
+          <span class="metric-label">Best</span>
+          <span id="hud-best" class="metric-value">0</span>
+        </div>
+
+        <div class="metric metric-len">
+          <span class="metric-label">Len</span>
+          <span id="hud-len" class="metric-value">4</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-theme" type="button" class="icon-btn" title="Cycle Visual World (T)" aria-label="Cycle Visual World">
+          <span id="btn-theme-dot" class="theme-dot"></span>
+        </button>
+        <button id="btn-ai" type="button" class="icon-btn" title="Toggle AI Autopilot (I)">AI</button>
+        <button id="btn-music" type="button" class="icon-btn" title="Music On (B)" aria-label="Toggle Music">
+          <svg class="icon-music-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+          <svg class="icon-music-off hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle><line x1="2" y1="2" x2="22" y2="22"></line></svg>
+        </button>
+        <button id="btn-sound" type="button" class="icon-btn" title="SFX On (M)" aria-label="Mute SFX">
+          <svg class="icon-sound-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+          <svg class="icon-sound-off hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
+        <button id="btn-pause" type="button" class="icon-btn" title="Pause (P)" aria-label="Pause" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+        </button>
+        <button id="btn-pad-toggle" type="button" class="icon-btn" title="Toggle Touch Controls" aria-label="Touch Controls">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"></rect><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Playable Stage -->
+    <main id="stage-wrap" class="stage-wrap">
+      <div id="board-shell" class="board-shell">
+        <canvas id="game-canvas"></canvas>
+
+        <div id="board-tag" class="board-tag hidden"></div>
+        <div id="active-buffs" class="active-buffs"></div>
+        <div id="board-status-tag" class="board-status-tag hidden"></div>
+      </div>
+
+      <div id="toast-host" class="toast-host"></div>
+
+      <!-- Title / Enhanced Launch Studio Overlay -->
+      <section id="overlay-title" class="overlay">
+        <div class="glass-card studio-card">
+          <div class="title-head">
+            <h1 class="game-title">SERPENT</h1>
+            <button id="btn-medals" type="button" class="medal-pill" title="View Medal Cabinet">
+              <span class="medal-icon" aria-hidden="true">🏆</span>
+              <span id="medal-count">0/16 Medals</span>
+            </button>
+          </div>
+
+          <div class="studio-section">
+            <div class="section-label">Game Mode</div>
+            <div id="mode-cards" class="mode-grid"></div>
+          </div>
+
+          <div class="studio-section">
+            <div class="section-label">Visual World</div>
+            <div id="theme-pills" class="theme-row"></div>
+          </div>
+
+          <div class="studio-section">
+            <div class="section-label">Serpent Skin</div>
+            <div id="skin-pills" class="skin-row"></div>
+          </div>
+
+          <div class="options-split">
+            <div>
+              <div class="section-label">Arena Size</div>
+              <div id="size-pills" class="seg-group"></div>
+            </div>
+            <div>
+              <div class="section-label">Pace</div>
+              <div id="speed-pills" class="seg-group"></div>
+            </div>
+          </div>
+
+          <div class="toggles-row">
+            <button id="btn-daily-toggle" type="button" class="toggle-chip" aria-pressed="false" title="Deterministic seeded spawns shared for today's date">
+              <span class="toggle-dot"></span>
+              <span class="toggle-name">Daily Seed</span>
+              <span id="daily-date-badge" class="toggle-badge">TODAY</span>
+            </button>
+            <button id="btn-ghost-toggle" type="button" class="toggle-chip is-on" aria-pressed="true" title="Race against your Personal Best ghost replay">
+              <span class="toggle-dot"></span>
+              <span class="toggle-name">PB Ghost</span>
+              <span id="ghost-state-badge" class="toggle-badge">ON</span>
+            </button>
+          </div>
+
+          <div class="cta-row">
+            <button id="btn-play" type="button" class="btn-primary">PLAY NOW</button>
+            <button id="btn-watch-ai" type="button" class="btn-secondary">Watch AI</button>
+          </div>
+          <div class="hint-line">Press Arrow / WASD or Space to launch · Hold Space to Dash</div>
+        </div>
+      </section>
+
+      <!-- Medal Cabinet Modal Overlay -->
+      <section id="overlay-medals" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="medals-modal-title">
+        <div class="glass-card medals-card">
+          <div class="medals-head">
+            <div>
+              <h2 id="medals-modal-title" class="medals-title">MEDAL CABINET</h2>
+              <div id="medals-progress-text" class="medals-sub">0 / 16 Unlocked</div>
+            </div>
+            <button id="btn-close-medals-x" type="button" class="icon-btn medals-x-btn" aria-label="Close Medal Cabinet">✕</button>
+          </div>
+
+          <div class="medals-progress-track">
+            <div id="medals-progress-bar" class="medals-progress-fill"></div>
+          </div>
+
+          <div id="medals-grid" class="medals-grid"></div>
+
+          <div class="cta-row">
+            <button id="btn-close-medals" type="button" class="btn-secondary medals-close-btn">Close Cabinet</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="overlay hidden">
+        <div class="glass-card">
+          <div class="over-head">
+            <h2 class="over-title">PAUSED</h2>
+            <div class="over-reason">Power-ups &amp; Arcade Field Guide</div>
+          </div>
+
+          <div class="legend-grid">
+            <div class="legend-item"><span>★</span><span><strong>Starfruit</strong> +50 pts</span></div>
+            <div class="legend-item"><span>❄</span><span><strong>Frost Plum</strong> Slow time</span></div>
+            <div class="legend-item"><span>⚡</span><span><strong>Volt Berry</strong> 2× score</span></div>
+            <div class="legend-item"><span>◆</span><span><strong>Prism Shear</strong> Trim −4 tail</span></div>
+            <div class="legend-item"><span>◈</span><span><strong>Phase Pepper</strong> Wrap walls</span></div>
+            <div class="legend-item"><span>»</span><span><strong>Hold Space</strong> Dash +50%</span></div>
+            <div class="legend-item"><span>🔥</span><span><strong>Apex Fever</strong> ×3 Frenzy</span></div>
+            <div class="legend-item"><span>✦</span><span><strong>Graze Spark</strong> Near-miss pts</span></div>
+          </div>
+
+          <div class="cta-row">
+            <button id="btn-resume" type="button" class="btn-primary">Resume [P]</button>
+            <button id="btn-restart-pause" type="button" class="btn-secondary">Restart</button>
+            <button id="btn-menu-pause" type="button" class="btn-secondary">Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Telemetry & Sparkline Overlay -->
+      <section id="overlay-over" class="overlay hidden">
+        <div class="glass-card over-card">
+          <div class="over-head">
+            <h2 id="over-title" class="over-title">RUN COMPLETE</h2>
+            <div id="over-reason" class="over-reason"></div>
+          </div>
+
+          <div class="over-score-wrap">
+            <div id="over-score" class="over-score">0</div>
+            <span id="over-record" class="record-badge hidden">★ NEW HIGH SCORE ★</span>
+          </div>
+
+          <div id="over-sparkline-wrap" class="sparkline-card">
+            <div class="sparkline-head">
+              <span class="sparkline-label">Score Trajectory</span>
+              <span id="sparkline-meta" class="sparkline-meta">0s → 0s</span>
+            </div>
+            <div id="over-sparkline" class="sparkline-host"></div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-tile"><div class="stat-k">Peak Combo</div><div id="over-combo" class="stat-v">×1</div></div>
+            <div class="stat-tile"><div class="stat-k">Apples</div><div id="over-apples" class="stat-v">0</div></div>
+            <div class="stat-tile"><div class="stat-k">Survived</div><div id="over-time" class="stat-v">0:00</div></div>
+            <div class="stat-tile"><div class="stat-k">Board Fill</div><div id="over-fill" class="stat-v">0%</div></div>
+          </div>
+
+          <div id="over-extra-stats" class="extra-stats-row hidden"></div>
+          <div id="over-unlocks" class="unlocks-row hidden"></div>
+
+          <div class="cta-row">
+            <button id="btn-play-again" type="button" class="btn-primary">Play Again [Space]</button>
+            <button id="btn-copy-result" type="button" class="btn-secondary">Copy Result</button>
+            <button id="btn-menu-over" type="button" class="btn-secondary">Menu</button>
+          </div>
+
+          <div class="peek-bar">
+            <button id="btn-peek" type="button" class="btn-link">Peek Board</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Desktop Shortcuts Footer -->
+    <footer class="footer-bar">
+      <span><kbd class="kbd">WASD</kbd> / <kbd class="kbd">↑↓←→</kbd> Steer</span>
+      <span><kbd class="kbd">Space</kbd> / <kbd class="kbd">Shift</kbd> Dash</span>
+      <span><kbd class="kbd">P</kbd> Pause</span>
+      <span><kbd class="kbd">T</kbd> World</span>
+      <span><kbd class="kbd">I</kbd> AI Pilot</span>
+      <span><kbd class="kbd">B</kbd> Music</span>
+      <span><kbd class="kbd">M</kbd> SFX</span>
+    </footer>
+
+    <!-- Touch / Mobile Controls -->
+    <div id="touch-pad" class="touch-pad">
+      <div class="dpad-grid">
+        <div></div>
+        <button type="button" class="pad-btn" data-dir="up" aria-label="Up">▲</button>
+        <div></div>
+        <button type="button" class="pad-btn" data-dir="left" aria-label="Left">◀</button>
+        <button type="button" class="pad-btn" data-dir="down" aria-label="Down">▼</button>
+        <button type="button" class="pad-btn" data-dir="right" aria-label="Right">▶</button>
+      </div>
+      <button type="button" class="dash-pad-btn" data-action="dash">HOLD<br />DASH</button>
+    </div>
+  </div>
+
+  <script src="js/themes.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
